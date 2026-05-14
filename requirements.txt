@@ -1,0 +1,44 @@
+# ── Web Framework ────────────────────────────────────────────────────────────
+flask==3.1.0
+flask-cors==5.0.0
+
+# ── Config ───────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+
+# ── AI Layer (100% Free) ─────────────────────────────────────────────────────
+# Groq: free API key at console.groq.com — no credit card required
+# Llama 3.1 70B: 14,400 req/day, 6,000 tok/min on free tier
+groq==0.13.0
+langchain-groq==0.3.2
+langchain-core==0.3.52
+
+# CrewAI: open-source multi-agent framework (MIT license)
+crewai==0.121.0
+crewai-tools==0.38.1
+
+# ── Embeddings (Local, No API Cost) ──────────────────────────────────────────
+# Runs entirely on CPU — no internet after initial model download (~80MB)
+sentence-transformers==3.4.1
+
+# ── Database ─────────────────────────────────────────────────────────────────
+# Supabase free tier: 500MB DB + pgvector included
+supabase==2.15.1
+
+# ── Validation ───────────────────────────────────────────────────────────────
+pydantic==2.11.3
+
+# ── Background Jobs (Free) ───────────────────────────────────────────────────
+# Redis free tier on Railway (500MB) or run locally
+celery==5.4.0
+redis==5.2.1
+
+# ── Google Integrations (Free OAuth) ─────────────────────────────────────────
+google-auth==2.40.0
+google-auth-oauthlib==1.2.1
+google-api-python-client==2.169.0
+
+# ── Notion Integration (Free API) ────────────────────────────────────────────
+notion-client==2.3.0
+
+# ── Production Server ────────────────────────────────────────────────────────
+gunicorn==23.0.0

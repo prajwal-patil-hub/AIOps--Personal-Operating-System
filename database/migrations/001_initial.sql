@@ -1,0 +1,4 @@
+-- Migration 001: Initial schema
+-- This is identical to schema.sql — run schema.sql directly for fresh installs.
+-- This file exists for projects that use migration tools.
+-- See: database/schema.sql

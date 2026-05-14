@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AIPOS — AI Personal Operating System" />
+  <title>AIPOS</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <!-- ── Command Palette (Cmd+K) ────────────────────────────────────────── -->
+  <div id="cmdPalette" class="cmd-palette hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-backdrop" id="cmdBackdrop"></div>
+    <div class="cmd-panel scale-in">
+      <input
+        id="cmdInput"
+        type="text"
+        class="cmd-input"
+        placeholder="Type a command or search memory..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Command input"
+      />
+      <div id="cmdResults" class="cmd-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- ── Task Creation Modal ────────────────────────────────────────────── -->
+  <div id="taskModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal scale-in">
+      <h2 class="modal-title">New Task</h2>
+      <div class="form-group">
+        <label class="form-label" for="taskTitle">Title</label>
+        <input id="taskTitle" type="text" class="input" placeholder="Task title..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskPriority">Priority</label>
+        <select id="taskPriority" class="select" style="width:100%">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskDue">Due date (optional)</label>
+        <input id="taskDue" type="datetime-local" class="input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskDesc">Description (optional)</label>
+        <textarea id="taskDesc" class="input" rows="2" placeholder="Additional details..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="taskModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="taskModalSave">Create Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Layout ───────────────────────────────────────────────────── -->
+  <div class="layout" id="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
+      <div class="sidebar-header">
+        <span class="logo" aria-label="AIPOS">AIPOS</span>
+        <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar">←</button>
+      </div>
+
+      <nav class="nav" role="navigation">
+        <a class="nav-item active" data-view="dashboard" href="#" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" data-view="tasks" href="#">
+          <span class="nav-icon" aria-hidden="true">◎</span>
+          <span class="nav-label">Tasks</span>
+        </a>
+        <a class="nav-item" data-view="calendar" href="#">
+          <span class="nav-icon" aria-hidden="true">◷</span>
+          <span class="nav-label">Calendar</span>
+        </a>
+        <a class="nav-item" data-view="memory" href="#">
+          <span class="nav-icon" aria-hidden="true">◉</span>
+          <span class="nav-label">Memory</span>
+        </a>
+        <a class="nav-item" data-view="insights" href="#">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span class="nav-label">Insights</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="notificationBell" class="notification-bell" tabindex="0" role="button" aria-label="Notifications">
+          <span aria-hidden="true">◎</span>
+          <span id="notifCount" class="notif-badge hidden" aria-live="polite">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main" id="main">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <time id="topbarDate" class="mono text-muted"></time>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="agentStatus" class="status-indicator" aria-live="polite">Ready</span>
+        </div>
+        <div class="topbar-right">
+          <kbd class="kbd-hint" id="kbdHint" role="button" tabindex="0" aria-label="Open command palette — Cmd K">⌘K</kbd>
+        </div>
+      </header>
+
+      <!-- ── Dashboard View (Chat-first) ─────────────────────────────── -->
+      <div class="view active" id="view-dashboard">
+
+        <!-- AI Chat Interface -->
+        <section class="chat-section" aria-label="AI Chat">
+          <div
+            class="chat-messages"
+            id="chatMessages"
+            role="log"
+            aria-live="polite"
+            aria-label="Chat messages"
+          >
+            <div class="chat-welcome">
+              <h1 class="welcome-heading" id="welcomeHeading">Good morning.</h1>
+              <p class="welcome-sub">What would you like to accomplish today?</p>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-row" id="chatInputRow">
+              <textarea
+                id="chatInput"
+                class="chat-input"
+                placeholder="Ask anything · create tasks · search memory"
+                rows="1"
+                aria-label="Chat with your AI assistant"
+                aria-multiline="true"
+              ></textarea>
+              <button id="chatSubmit" class="chat-submit" aria-label="Send message" title="Send (Enter)">↵</button>
+            </div>
+            <div class="quick-actions" id="quickActions">
+              <button class="quick-action" data-prompt="What are my top priorities today?">Top priorities</button>
+              <button class="quick-action" data-prompt="Summarize my week so far">Week summary</button>
+              <button class="quick-action" data-prompt="What's on my calendar this week?">This week</button>
+              <button class="quick-action" data-prompt="Show me recent notes and ideas">Recent notes</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic AI-generated cards -->
+        <section
+          class="cards-grid"
+          id="dashboardCards"
+          aria-label="Dashboard cards"
+          aria-live="polite"
+        ></section>
+
+      </div>
+
+      <!-- ── Task Board View ──────────────────────────────────────────── -->
+      <div class="view" id="view-tasks">
+        <div class="section-header">
+          <h2 style="font-size:18px; font-weight:400; color:var(--text-primary)">Tasks</h2>
+          <div style="display:flex;gap:var(--s3);align-items:center">
+            <select id="taskStatusFilter" class="select btn-sm">
+              <option value="all">All</option>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="blocked">Blocked</option>
+              <option value="done">Done</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="newTaskBtn">+ New Task</button>
+          </div>
+        </div>
+        <div id="taskList" class="table-wrap">
+          <div class="empty-state">
+            <div class="empty-icon">◎</div>
+            <div class="empty-title">No tasks yet</div>
+            <div class="empty-body">Ask the AI to create tasks or use the New Task button above.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Calendar View ────────────────────────────────────────────── -->
+      <div class="view" id="view-calendar">
+        <div class="section-header">
+          <h2 style="font-size:18px; font-weight:400; color:var(--text-primary)">Calendar</h2>
+          <div style="display:flex;gap:var(--s3)">
+            <select id="calDaysFilter" class="select btn-sm">
+              <option value="7">Next 7 days</option>
+              <option value="14">Next 14 days</option>
+              <option value="30" selected>Next 30 days</option>
+            </select>
+          </div>
+        </div>
+        <div id="calendarList">
+          <div class="empty-state">
+            <div class="empty-icon">◷</div>
+            <div class="empty-title">No events found</div>
+            <div class="empty-body">Connect Google Calendar to sync your events, or add them manually.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Memory Search View ──────────────────────────────────────── -->
+      <div class="view" id="view-memory">
+        <div class="section-header">
+          <h2 style="font-size:18px; font-weight:400; color:var(--text-primary)">Memory</h2>
+        </div>
+        <div style="display:flex;gap:var(--s3);margin-bottom:var(--s5)">
+          <input id="memorySearchInput" type="text" class="input" placeholder="Search your knowledge base..." style="flex:1" />
+          <button id="memorySearchBtn" class="btn btn-primary">Search</button>
+        </div>
+        <div style="display:flex;gap:var(--s3);margin-bottom:var(--s4)">
+          <button class="btn btn-sm active" data-type="all" id="memTypeAll">All</button>
+          <button class="btn btn-sm" data-type="episodic">Events</button>
+          <button class="btn btn-sm" data-type="semantic">Facts</button>
+          <button class="btn btn-sm" data-type="note">Notes</button>
+        </div>
+        <div id="memoryResults">
+          <div class="empty-state">
+            <div class="empty-icon">◉</div>
+            <div class="empty-title">Search your memory</div>
+            <div class="empty-body">Type anything above to semantically search your personal knowledge base.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Insights View ────────────────────────────────────────────── -->
+      <div class="view" id="view-insights">
+        <div class="section-header">
+          <h2 style="font-size:18px; font-weight:400; color:var(--text-primary)">Insights</h2>
+          <button class="btn btn-sm" id="generateInsightBtn">Generate now</button>
+        </div>
+        <div id="insightsList">
+          <div class="empty-state">
+            <div class="empty-icon">◈</div>
+            <div class="empty-title">No insights yet</div>
+            <div class="empty-body">Insights are generated automatically each morning at 7am. Click "Generate now" to create one immediately.</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Scripts (load order matters: api.js first, app.js last) -->
+  <script src="js/api.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/command-palette.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

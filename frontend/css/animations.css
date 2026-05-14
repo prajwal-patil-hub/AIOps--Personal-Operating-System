@@ -1,0 +1,77 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   AIPOS — Animations
+   Micro-animations only: 180-200ms ease. No distracting motion.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Fade in (cards, messages appearing) ─────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeIn 200ms var(--ease) both; }
+
+/* ── Slide in from right (panels, notifications) ─────────────────────────── */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.slide-in-right { animation: slideInRight 200ms var(--ease) both; }
+
+/* ── Scale in (modals, command palette) ──────────────────────────────────── */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.scale-in { animation: scaleIn 180ms var(--ease) both; }
+
+/* ── Staggered list items ────────────────────────────────────────────────── */
+.stagger > * { opacity: 0; animation: fadeIn 200ms var(--ease) both; }
+.stagger > *:nth-child(1)  { animation-delay: 0ms; }
+.stagger > *:nth-child(2)  { animation-delay: 40ms; }
+.stagger > *:nth-child(3)  { animation-delay: 80ms; }
+.stagger > *:nth-child(4)  { animation-delay: 120ms; }
+.stagger > *:nth-child(5)  { animation-delay: 160ms; }
+.stagger > *:nth-child(n+6){ animation-delay: 200ms; }
+
+/* ── Streaming text cursor ───────────────────────────────────────────────── */
+.streaming-cursor::after {
+  content: '▋';
+  display: inline-block;
+  color: var(--accent-teal);
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Card hover lift (subtle) ────────────────────────────────────────────── */
+.card {
+  transition: border-color var(--transition), background var(--transition),
+              box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-sm); }
+
+/* ── Insight badge pulse ─────────────────────────────────────────────────── */
+.notif-badge.has-new {
+  animation: badge-pulse 2s ease-in-out 3;
+}
+
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,169,110,0); }
+  50%       { box-shadow: 0 0 0 4px rgba(201,169,110,0.25); }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
