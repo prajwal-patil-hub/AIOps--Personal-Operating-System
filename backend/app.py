@@ -7,35 +7,53 @@ from flask import Flask, send_from_directory
 from flask_cors import CORS
 import os
 
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_DIST = os.path.join(_ROOT, "dist")
+_FRONTEND = os.path.join(_ROOT, "frontend")
+
+
+def _static_folder() -> str:
+    """Use React build (dist/) in production, vanilla frontend in dev."""
+    return _DIST if os.path.isdir(_DIST) else _FRONTEND
+
 
 def create_app() -> Flask:
+    static = _static_folder()
     app = Flask(
         __name__,
-        # Serve frontend/index.html directly from Flask in development
-        static_folder=os.path.join(os.path.dirname(__file__), "..", "frontend"),
+        static_folder=static,
         static_url_path="/static",
     )
 
-    # Load config
     from backend.config import Config
     app.config.from_object(Config)
 
-    # CORS — allow the origins defined in .env
     CORS(app, origins=app.config["ALLOWED_ORIGINS"])
 
-    # Register all route blueprints
     from backend.routes import register_blueprints
     register_blueprints(app)
 
-    # Serve the frontend dashboard at the root URL
     @app.route("/")
     def index():
         return send_from_directory(app.static_folder, "index.html")
 
-    # Health check — used by Railway/Render to verify the app is running
     @app.route("/health")
     def health():
         return {"status": "ok", "service": "aipos"}
+
+    @app.errorhandler(404)
+    def not_found(e):
+        """
+        Return index.html for all non-API, non-static 404s so that
+        React Router can handle client-side navigation on refresh.
+        """
+        from flask import request as req
+        if req.path.startswith("/api/") or req.path.startswith("/static/"):
+            return {"error": "not found"}, 404
+        index_path = os.path.join(app.static_folder, "index.html")
+        if os.path.isfile(index_path):
+            return send_from_directory(app.static_folder, "index.html")
+        return {"error": "not found"}, 404
 
     return app
 

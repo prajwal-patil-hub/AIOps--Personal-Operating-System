@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist-python/
+build/
+.eggs/
+venv/
+env/
+.venv/
+.env
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+celerybeat-schedule
+celerybeat.pid
+
+# Local data fallback
+.aipos_data/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/

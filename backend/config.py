@@ -20,7 +20,8 @@ class Config:
     # ── Flask ─────────────────────────────────────────────────────────────────
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
     ALLOWED_ORIGINS = os.environ.get(
-        "ALLOWED_ORIGINS", "http://localhost:5000,http://127.0.0.1:5000"
+        "ALLOWED_ORIGINS",
+        "http://localhost:5000,http://127.0.0.1:5000,http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
 
     # ── Google OAuth ──────────────────────────────────────────────────────────
